@@ -1,12 +1,13 @@
 <!--
 SYNC IMPACT REPORT — 2026-08-16
-- Version: 1.0.0 → 1.1.0 (MINOR — new principle + expanded guidance)
+- Version: 1.1.0 → 1.2.0 (MINOR — new principle + expanded guidance)
 - Modified principles: none renamed
-- Added sections: Core Principle VI (Containerização/Docker); guidance em
-  "Fluxo de Desenvolvimento" para dev e deploy via Docker
+- Added sections: Core Principle VII (Test-Driven Development); gate de
+  testes no "Fluxo de Desenvolvimento"
 - Removed sections: none
 - Templates: plan-template.md ✅ aligned (Constitution Check gate generic);
-  spec-template.md ✅; tasks-template.md ✅; checklist-template.md ✅
+  spec-template.md ✅; tasks-template.md ✅ (já prevê testes antes da
+  implementação); checklist-template.md ✅
 - Deferred items: none
 - TODOs: none
 -->
@@ -67,6 +68,16 @@ container, garantindo paridade entre desenvolvimento e produção. O deploy
 MUST usar a mesma imagem container, sem diferenças de ambiente entre
 desenvolvimento e produção.
 
+### VII. Test-Driven Development (TDD) (NON-NEGOTIABLE)
+Todo comportamento implementável MUST seguir TDD: escrever o teste primeiro,
+confirmar que falha (red), implementar o mínimo para passar (green) e então
+refatorar (refactor). O ciclo Red-Green-Refactor MUST ser estrito — nenhuma
+implementação sem teste prévio escrito e reprovado. Testes MUST cobrir as
+funções de tratamento de dados, feature engineering e avaliação do modelo
+(ex.: `pytest`), e MUST rodar e passar dentro do container Docker antes de
+qualquer merge ou deploy. Funcionalidade sem teste MUST ser considerada
+incompleta.
+
 ## Requisitos de Entrega e Avaliação
 
 A entrega MUST ser um único arquivo compactado (.zip ou .rar) com no máximo
@@ -100,6 +111,11 @@ MUST ser feito a partir da imagem Docker construída pelo `Dockerfile`, e a
 execução de produção MUST usar exatamente essa imagem, sem configuração de
 ambiente divergente.
 
+Gate de qualidade: a suíte de testes (`pytest` ou equivalente) MUST ser
+executada dentro do container e MUST estar 100% verde antes de qualquer
+commit, merge ou deploy. Testes escritos antes da implementação (TDD) são
+pré-requisito para cada etapa do fluxo.
+
 ## Governance
 
 Esta constituição prevalece sobre todas as outras práticas de desenvolvimento
@@ -113,4 +129,4 @@ exigindo correção do artefato — não diluição do princípio. Mudanças nos
 princípios ocorrem apenas via atualização explícita desta constituição, fora
 dos fluxos de especificação e verificação.
 
-**Version**: 1.1.0 | **Ratified**: 2026-08-16 | **Last Amended**: 2026-08-16
+**Version**: 1.2.0 | **Ratified**: 2026-08-16 | **Last Amended**: 2026-08-16
