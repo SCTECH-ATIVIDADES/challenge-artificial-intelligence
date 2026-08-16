@@ -1,9 +1,9 @@
 <!--
 SYNC IMPACT REPORT — 2026-08-16
-- Version: template (unversioned) → 1.0.0 (initial adoption)
-- Modified principles: none (no prior version)
-- Added sections: Core Principles I–V; "Requisitos de Entrega e Avaliação";
-  "Fluxo de Desenvolvimento e Gate de Qualidade"; Governance
+- Version: 1.0.0 → 1.1.0 (MINOR — new principle + expanded guidance)
+- Modified principles: none renamed
+- Added sections: Core Principle VI (Containerização/Docker); guidance em
+  "Fluxo de Desenvolvimento" para dev e deploy via Docker
 - Removed sections: none
 - Templates: plan-template.md ✅ aligned (Constitution Check gate generic);
   spec-template.md ✅; tasks-template.md ✅; checklist-template.md ✅
@@ -57,6 +57,16 @@ principais decisões de tratamento dos dados, principais insights da AED e
 breve análise dos resultados do modelo. Para pontuação máxima no critério de
 documentação, o texto MUST ultrapassar 800 caracteres.
 
+### VI. Containerização (Docker)
+O desenvolvimento e o deploy MUST ocorrer via Docker. O ambiente de
+desenvolvimento MUST ser reproduzível a partir de um `Dockerfile` (imagem
+base Python com versão fixada) e `docker-compose.yml`, com dependências
+declaradas explicitamente (`requirements.txt`, `uv.lock` ou equivalente).
+Todo comando de análise, treino e avaliação MUST executar dentro do
+container, garantindo paridade entre desenvolvimento e produção. O deploy
+MUST usar a mesma imagem container, sem diferenças de ambiente entre
+desenvolvimento e produção.
+
 ## Requisitos de Entrega e Avaliação
 
 A entrega MUST ser um único arquivo compactado (.zip ou .rar) com no máximo
@@ -83,6 +93,13 @@ organizado e legível, nomes claros de variáveis e funções, comentários em
 PT-BR quando presentes. Versionamento no GitHub MAY ser utilizado, desde que
 o pacote entregue contenha todos os arquivos necessários para avaliação.
 
+O fluxo de desenvolvimento MUST ser executado dentro do container Docker
+(`docker compose up` ou equivalente), e o pipeline de análise/treino MUST
+rodar integralmente no container antes de ser considerado concluído. O deploy
+MUST ser feito a partir da imagem Docker construída pelo `Dockerfile`, e a
+execução de produção MUST usar exatamente essa imagem, sem configuração de
+ambiente divergente.
+
 ## Governance
 
 Esta constituição prevalece sobre todas as outras práticas de desenvolvimento
@@ -96,4 +113,4 @@ exigindo correção do artefato — não diluição do princípio. Mudanças nos
 princípios ocorrem apenas via atualização explícita desta constituição, fora
 dos fluxos de especificação e verificação.
 
-**Version**: 1.0.0 | **Ratified**: 2026-08-16 | **Last Amended**: 2026-08-16
+**Version**: 1.1.0 | **Ratified**: 2026-08-16 | **Last Amended**: 2026-08-16
