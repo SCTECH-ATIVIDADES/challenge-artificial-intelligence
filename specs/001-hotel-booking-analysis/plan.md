@@ -84,7 +84,6 @@ src/booking/
 ├── eda.py                     # filtros, groupby, tabelas-resumo
 ├── visualize.py               # gráficos → outputs/figures
 ├── model.py                   # treino, avaliação, relatório
-└── pipeline.py                # orquestração ponta a ponta
 tests/
 ├── unit/
 │   ├── test_data.py

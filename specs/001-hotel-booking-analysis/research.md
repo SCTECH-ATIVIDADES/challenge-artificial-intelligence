@@ -40,7 +40,7 @@
 
 ### D1 — Arquitetura modular com TDD
 - **Decision**: Pacote Python `src/booking/` com módulos separados (data, features,
-  eda, visualize, model, pipeline) + suíte `pytest`; notebook/script de
+  eda, visualize, model) + suíte `pytest`; notebook/script de
   orquestração por cima.
 - **Rationale**: Constituição exige TDD (Red-Green-Refactor) e testes executando
   no container; módulos puros (DataFrame in → DataFrame out) são diretamente

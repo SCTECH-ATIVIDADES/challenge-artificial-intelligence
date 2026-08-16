@@ -33,7 +33,7 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 - [ ] T001 Create project structure: `src/booking/`, `tests/unit/`, `tests/integration/`, `data/raw/`, `data/processed/`, `outputs/figures/`, `outputs/model/`
 - [ ] T002 [P] Create `pyproject.toml` with deps (pandas, numpy, matplotlib, seaborn, scikit-learn, pytest) and uv config
-- [ ] T003 [P] Create `requirements.txt` (lock compatível com pyproject.toml)
+- [ ] T003 [P] Create `requirements.txt` derivado do `uv.lock` (lock compatível com pyproject.toml)
 - [ ] T004 [P] Create `Dockerfile` with dev stage (uv, pytest) e stage de deploy baseado em `python:3.13-trixie`
 - [ ] T005 [P] Create `docker-compose.yml` com serviço `app` montando o repo e executando testes/análise no container
 - [ ] T006 [P] Verify/update `.gitignore` (patterns Python + dados processados + saídas) e create `.dockerignore` (excluir `data/processed/`, `outputs/`, `.git/`, `__pycache__/`)
@@ -65,15 +65,15 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T011 [P] [US1] Unit test load_csv + estrutura inicial (colunas, shape, tipos) em `tests/unit/test_data.py`
+- [ ] T011 [P] [US1] Unit test load_csv + estrutura inicial (colunas, shape, tipos) + erro claro em arquivo ausente/corrompido em `tests/unit/test_data.py`
 - [ ] T012 [P] [US1] Unit test tratamento de nulos (children→0, country→Unknown, agent/company→0) em `tests/unit/test_data.py`
 - [ ] T013 [P] [US1] Unit test remoção de duplicados exatos em `tests/unit/test_data.py`
-- [ ] T014 [P] [US1] Unit test conversão de tipos (ints/category/ordem de meses) em `tests/unit/test_data.py`
-- [ ] T015 [P] [US1] Unit test outliers de `adr`/`lead_time` (IQR) — identificação e decisão documentada em `tests/unit/test_data.py`
+- [ ] T014 [P] [US1] Unit test conversão de tipos (ints, categorical, mapeamento `arrival_date_month` → mês numérico) em `tests/unit/test_data.py`
+- [ ] T015 [P] [US1] Unit test outliers de `adr`/`lead_time` (IQR) — identificação e ação (clip/remover/manter) documentada conforme research D3 em `tests/unit/test_data.py`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement `load_csv()` e inspeção de estrutura em `src/booking/data.py` (depends T011)
+- [ ] T016 [US1] Implement `load_csv()` com erro claro em arquivo ausente/corrompido e inspeção de estrutura em `src/booking/data.py` (depends T011)
 - [ ] T017 [US1] Implement tratamento de nulos em `src/booking/data.py` (depends T012)
 - [ ] T018 [US1] Implement remoção de duplicados em `src/booking/data.py` (depends T013)
 - [ ] T019 [US1] Implement conversão/padronização de tipos em `src/booking/data.py` (depends T014)
@@ -123,7 +123,7 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Implement feature engineering em `src/booking/features.py` (depends T031)
+- [ ] T034 [US3] Implement feature engineering em `src/booking/features.py` registrando decisões de encoding (depends T031)
 - [ ] T035 [US3] Implement divisão treino/teste estratificada com `random_state` fixo em `src/booking/model.py` (depends T032)
 - [ ] T036 [US3] Implement treino de classificação (Árvore de Decisão e Random Forest) em `src/booking/model.py` (depends T033)
 - [ ] T037 [US3] Implement avaliação: acurácia, matriz de confusão e relatório de classificação em `src/booking/model.py`
@@ -168,7 +168,7 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 - **US1 (P1)**: pode iniciar após Foundational — sem dependência de outras stories
 - **US2 (P2)**: após US1 — independente de US3
-- **US3 (P3)**: após US1 e US2
+- **US3 (P3)**: após US1 — insights de US2 informam feature engineering sem bloquear início
 
 ### Within Each User Story
 
