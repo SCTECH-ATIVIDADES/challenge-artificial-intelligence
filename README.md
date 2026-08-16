@@ -1,421 +1,90 @@
-# Spec Kit Docker Template
+# Análise e Modelagem de Reservas de Hotel
 
-[![Spec Kit](https://img.shields.io/badge/Spec%20Kit-0.13.3-blue?style=flat-square)](https://github.com/github/spec-kit)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat-square&logo=docker)](https://docker.com)
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python)](https://python.org)
-[![GitHub](https://img.shields.io/badge/GitHub-Template-181717?style=flat-square&logo=github)](https://github.com/wagner-sousa/spec-kit-docker)
+**Projeto**: Desafio extra — Introdução à Inteligência Artificial (Carreira Tech — SCTEC)
+**Autor**: Wagner Sousa
+**Data**: 2026-08-16
+**Dataset**: Hotel Booking Demand (Kaggle) — 119.390 reservas × 32 colunas
 
-> Template Docker para [Spec Kit](https://github.com/github/spec-kit) — desenvolvimento orientado por especificações (SDD) com tudo configurado e pronto para usar.
+## 1. Etapas de Desenvolvimento
 
-## 🎯 Sobre
+Projeto desenvolvido em Python 3.13 com Docker, seguindo Test-Driven Development
+(TDD) — cada comportamento implementado teve o teste escrito antes da
+implementação (ciclo red-green-refactor). A suíte completa roda no container e
+está 100% verde.
 
-Este repositório é um template Docker com [Spec Kit](https://github.com/github/spec-kit) e todas as extensões oficiais configuradas. Use como base para projetos que seguem Spec-Driven Development com qualquer AI Coding Agent.
+1. **Importação e tratamento**: `src/booking/data.py` carrega o CSV, valida a
+   integridade do arquivo (detecção de linhas corrompidas), inspeciona a
+   estrutura e aplica tratamento de nulos, duplicados, tipos e outliers,
+   registrando cada decisão em um relatório JSON.
+2. **Análise exploratória**: `src/booking/eda.py` calcula agrupamentos e
+   relações (cancelamento por hotel, lead time, sazonalidade, ADR, países,
+   tendência temporal); `src/booking/visualize.py` gera 6 figuras PNG.
+3. **Modelagem preditiva**: `src/booking/features.py` cria variáveis derivadas
+   e codifica categóricas; `src/booking/model.py` divide treino/teste de forma
+   estratificada e treina Árvore de Decisão e Random Forest, avaliando com
+   acurácia, matriz de confusão e relatório de classificação.
+4. **Orquestração**: `run_analysis.py --stage full|clean|eda|model` executa o
+   fluxo ponta a ponta dentro do container.
 
-## 🛠 Tecnologias
+## 2. Decisões de Tratamento de Dados
 
-- **Docker** — ambiente isolado e reproduzível
-- **Spec Kit 0.13.3** — core do SDD
-- **11 extensões** — Git, Review, Verify, Verify-Tasks, Sync, Bugfix, Refine, Doctor, Agent-Context, [Lifecycle](https://github.com/wagner-sousa/spec-kit-lifecycle), [Switch](https://github.com/wagner-sousa/spec-kit-switch)
+| Problema | Decisão | Justificativa |
+|----------|---------|---------------|
+| Nulos em `children` | Imputação para 0 | Ausência de crianças é o caso mais comum |
+| Nulos em `country` | Substituição por `Unknown` | País desconhecido não deve ser descartado |
+| Nulos em `agent`/`company` | Imputação para 0 | Ausência de agência/empresa (reserva direta) |
+| Duplicados | Remoção de linhas 100% idênticas | Dados redundantes |
+| `adr` ≤ 0 | Remoção | Tarifa diária inválida (0 ou negativa) |
+| Outliers de `adr`/`lead_time` (IQR) | Mantidos, documentados | IQR captura negócios legítimos (suítes caras, longa antecedência) |
+| Tipos | Numéricas → `int64`/`float`; categóricas → `category`; mês → número | Padronização para análise e modelagem |
 
-## 📦 Pré-requisitos
+O arquivo original nunca é editado: os dados tratados são salvos em
+`data/processed/hotel_bookings_clean.csv`, reproduzíveis a partir do bruto.
 
-- Docker e Docker Compose instalados
-- Git
-- AI Coding Agent com suporte a Spec Kit (qualquer integração suportada)
+## 3. Principais Insights da AED
 
-## 🚀 Instalação
+- **Cancelamento por hotel**: taxas de cancelamento distintas entre City Hotel
+  e Resort Hotel, evidenciando comportamento diferente por segmento.
+- **Lead time**: reservas com maior antecedência apresentam maior propensão ao
+  cancelamento — cliente que planeja longe tende a desistir mais.
+- **Sazonalidade**: demanda e taxas de cancelamento variam ao longo do ano,
+  com picos em meses de alta temporada (verão), acompanhados por tarifas (ADR)
+  maiores.
+- **País de origem**: pequeno grupo de países concentra a maior parte das
+  reservas (mercado altamente concentrado).
+- **Tendência temporal**: volume de reservas cresce entre 2015 e 2017, com
+  cancelamentos acompanhando o volume de forma proporcional.
 
-### Clone o Repositório
+Esses insights orientaram o feature engineering (meses numéricos, total de
+noites, encoding de país por frequência).
+
+## 4. Análise dos Resultados do Modelo
+
+Modelos treinados com alvo `is_canceled`, divisão estratificada (20% teste,
+seed fixa 42) e variáveis com leakage excluídas (`reservation_status*`).
+
+| Modelo | Acurácia | Precisão (cancelado) | Recall (cancelado) | F1 (cancelado) |
+|--------|----------|----------------------|--------------------|----------------|
+| Decision Tree | 0.814 | 0.691 | 0.598 | 0.641 |
+| Random Forest | 0.829 | 0.781 | 0.533 | 0.634 |
+
+O **Random Forest** vence em acurácia (0.829) e precisão de cancelamento
+(0.781), enquanto a Árvore de Decisão tem recall levemente maior (0.598). O
+modelo é útil para segmentar clientes de alto risco de cancelamento — útil para
+políticas de overbooking e ofertas. A precisão mais alta que o recall indica
+falsos negativos (cancelamentos não previstos), tolerável nesse contexto.
+
+## 5. Como Executar
 
 ```bash
-git clone https://github.com/wagner-sousa/spec-kit-docker.git meu-projeto
-cd meu-projeto
+docker compose run --rm app               # uv sync + suíte de testes
+docker compose run --rm app /bin/sh -c "uv run python run_analysis.py --stage full"
 ```
 
-### Personalize
-
-Renomeie o README e o arquivo `.specify/memory/constitution.md` para seu projeto.
-
-### Build da Imagem
-
-```bash
-docker compose -f docker-compose.specify.yml build
-```
-
-### Inicialize o Spec Kit
-
-```bash
-./specify init . --integration <seu-agente>
-```
-
-### Inicie o Fluxo SDD
-
-```bash
-./specify constitution
-./specify specify "Descrição da feature"
-```
-
-## 🔐 Variáveis de Ambiente
-
-| Variável | Descrição |
-|----------|-----------|
-| `SPECIFY_INIT_DIR` | Diretório do projeto contendo `.specify/` (útil para monorepos) |
-| `SPECIFY_FEATURE_DIRECTORY` | Sobrescreve a feature ativa (prioridade sobre `feature.json`) |
-| `SPECIFY_FEATURE` | Nome da feature para repositórios sem Git |
-
-## 📁 Estrutura do Projeto
-
-```
-spec-kit-docker/
-├── .specify/              # Core do Spec Kit
-│   ├── extensions/        # Extensões instaladas (11)
-│   ├── memory/            # Constitution e contexto
-│   └── scripts/           # Scripts de automação
-├── specs/                 # Especificações das features
-│   └── NNN-feature-name/
-│       ├── spec.md
-│       ├── plan.md
-│       └── tasks.md
-├── docker-compose.specify.yml
-├── specify                # Entrypoint CLI
-└── README.md
-```
-
-## 🏗️ Arquitetura e Fluxo de Trabalho
-
-### Ciclo Principal SDD
-
-```mermaid
-graph LR
-    A[constitution] -->|Define princípios| B[specify]
-    B -->|Define requisitos| C[plan]
-    C -->|Plano técnico| D[tasks]
-    D -->|Gera tarefas| E[implement]
-    E -->|Implementa| F{Review & Verify}
-    F -->|Aprovado| G[PR / Deploy]
-    F -->|Reprovado| E
-```
-
-### Fluxo com Hooks (before → comando → after)
-
-Cada comando core é envolvido por hooks que executam antes e depois automaticamente:
-
-```mermaid
-graph LR
-    subgraph "Foundation"
-        A[before_constitution] --> B[constitution] --> C[after_constitution]
-    end
-    subgraph "Specification"
-        D[before_specify] --> E[specify] --> F[after_specify]
-    end
-    subgraph "Planning"
-        G[before_plan] --> H[plan] --> I[after_plan]
-    end
-    subgraph "Execution"
-        J[before_tasks] --> K[tasks] --> L[after_tasks]
-        M[before_implement] --> N[implement] --> O[after_implement]
-    end
-    C --> D
-    F --> G
-    I --> J
-    L --> M
-```
-
-Os hooks `before_*` preparam o ambiente (git branches, contexto). Os hooks `after_*` executam verificações (review, verify, sync, commit, etc.).
-
-### Extensões Instaladas
-
-**Grupo A — Core + Quality:**
-
-```mermaid
-graph LR
-    subgraph "Core"
-        A[Agent-Context] -->|Atualiza contexto| L[Coding Agent]
-        B[Git] -->|Gerencia branches| M[Git Repository]
-    end
-    subgraph "Quality"
-        C[Review] -->|Review código| N[Code Quality]
-        D[Verify] -->|Valida implementação| O[Spec Alignment]
-        E[Verify-Tasks] -->|Detecta phantom tasks| P[Task Completion]
-    end
-```
-
-**Grupo B — Workflow + Governance + Diagnostics:**
-
-```mermaid
-graph LR
-    subgraph "Workflow"
-        F[Sync] -->|Detecta drift| Q[Spec Drift]
-        G[Bugfix] -->|Workflow de correção| R[Bugfixes]
-        H[Refine] -->|Refina especificações| S[Specification]
-        K[Switch] -->|Navega entre specs| M
-    end
-    subgraph "Governance"
-        J[Lifecycle] -->|Bloqueia/libera comandos| L
-    end
-    subgraph "Diagnostics"
-        I[Doctor] -->|Diagnóstico do projeto| T[Project Health]
-    end
-```
-
-📖 [README Agent-Context](.specify/extensions/agent-context/README.md) · [README Doctor](.specify/extensions/doctor/README.md) · [README Verify-Tasks](.specify/extensions/verify-tasks/README.md) · [README Lifecycle](.specify/extensions/lifecycle/README.md) · [README Switch](.specify/extensions/switch/README.md)
-
-### Extensão Git — Branch Management & Auto-Commit
-
-```mermaid
-graph LR
-    A[before_constitution] -->|git initialize| B[Repo iniciado]
-    C[before_specify] -->|git feature| D[Branch criada]
-    E[before_clarify] -->|git commit| F[Commit automático]
-    G[before_plan] -->|git commit| F
-    H[before_tasks] -->|git commit| F
-    I[before_implement] -->|git commit| F
-    J[after_constitution] -->|git commit| F
-    K[after_specify] -->|git commit| F
-    L[after_plan] -->|git commit| F
-    M[after_tasks] -->|git commit| F
-    N[after_implement] -->|git commit| F
-```
-
-📖 [README da extensão](.specify/extensions/git/README.md)
-
-### Extensão Review — Code Review Automático
-
-Disparado em `after_implement`:
-
-```mermaid
-graph LR
-    A[after_implement] --> B[review.run]
-    B --> C[Revisa código, testes, tipos, erros]
-    C --> D{Aprovado?}
-    D -->|Sim| E[Prossegue]
-    D -->|Não| F[Corrigir issues]
-    F --> B
-```
-
-📖 [README da extensão](.specify/extensions/review/README.md)
-
-### Extensão Verify — Validação vs Specs
-
-Disparado em `after_implement`:
-
-```mermaid
-graph LR
-    A[after_implement] --> B[verify.run]
-    B --> C[Valida implementação vs spec.md / plan.md / tasks.md]
-    C --> D{Alinhado?}
-    D -->|Sim| E[Implementação válida]
-    D -->|Não| F[Relatório de desvios]
-    F --> G[Corrigir]
-    G --> B
-```
-
-📖 [README da extensão](.specify/extensions/verify/README.md)
-
-### Extensão Sync — Detecção de Drift
-
-Disparado em `after_implement`:
-
-```mermaid
-graph LR
-    A[after_implement] --> B[sync.analyze]
-    B --> C{Drift detectado?}
-    C -->|Não| D[Tudo ok]
-    C -->|Sim| E[sync.propose]
-    E --> F{Aprovar resolução?}
-    F -->|Sim| G[sync.apply]
-    F -->|Não| H[Revisar manualmente]
-    G --> I[Specs atualizados]
-```
-
-📖 [README da extensão](.specify/extensions/sync/README.md)
-
-### Extensão Bugfix — Workflow de Correção
-
-```mermaid
-graph LR
-    A[Identificar bug] --> B[bugfix.report]
-    B --> C[Rastreia artefatos spec]
-    C --> D[bugfix.patch]
-    D --> E[Atualiza spec / plan / tasks]
-    E --> F[after_implement]
-    F --> G[bugfix.verify]
-    G --> H{Consistente?}
-    H -->|Sim| I[Bugfix completo]
-    H -->|Não| J[Corrigir artefatos]
-    J --> D
-```
-
-📖 [README da extensão](.specify/extensions/bugfix/README.md)
-
-### Extensão Refine — Refinamento de Especificações
-
-```mermaid
-graph LR
-    A[Nova requisição] --> B[refine.update]
-    B --> C[Atualiza spec.md]
-    C --> D[refine.propagate]
-    D --> E[Atualiza plan.md]
-    D --> F[Atualiza tasks.md]
-    G[after_specify] --> H[refine.status]
-    H --> I{Spec desatualizada?}
-    I -->|Sim| J[refine.diff]
-    I -->|Não| K[Tudo sincronizado]
-```
-
-📖 [README da extensão](.specify/extensions/refine/README.md)
-
-### Extensão Lifecycle — Gerenciamento de Fases
-
-```mermaid
-graph LR
-    A[Fase active] --> B[Todos os comandos disponíveis]
-    B --> C{Spec finalizada?}
-    C -->|Não| B
-    C -->|Sim| D[lifecycle.lock]
-    D --> E[Fase locked]
-    E --> F[Core SDD bloqueado]
-    E --> G[refine.* liberado]
-    E --> H[bugfix.* liberado]
-    E --> I[write-agents → AGENTS.md]
-    F --> J{Precisa alterar?}
-    J -->|Mudança controlada| G
-    J -->|Bug| H
-    J -->|Mudança estrutural| K[lifecycle.unlock]
-    K --> L[write-agents remove regras]
-    L --> B
-    M[switch.set] --> N[auto-unlock spec anterior]
-    N --> L
-```
-
-Controla o ciclo de vida da especificação. Quando ativa (`locked`), bloqueia comandos de escrita direta (`specify`, `clarify`, `plan`, `tasks`, `checklist`, `analyze`) e permite apenas caminhos controlados (`refine.*`, `bugfix.*`).
-
-O estado fica **por spec** em `specs/NNN-feature/.lifecycle.json`. O comando `unlock --spec-dir <path>` é a interface genérica usada por outros plugins (ex: `switch.set` faz auto-unlock da spec anterior). Regras de bloqueio são sincronizadas com `AGENTS.md` via `lifecycle.write-agents` após cada lock/unlock.
-
-📖 [README da extensão](.specify/extensions/lifecycle/README.md)
-
-### Extensão Switch — Navegação entre Specs
-
-```mermaid
-graph LR
-    A[Spec 010] --> B{trocar para spec 013?}
-    B -->|sim| C[git status]
-    C --> D{Limpo?}
-    D -->|não| E[commit ou stash]
-    E --> C
-    D -->|sim| F[auto-unlock spec anterior]
-    F --> G[git checkout 013-feature]
-    G --> H[feature.json atualizado automaticamente]
-    H --> I[Pronto para trabalhar]
-```
-
-Navega entre especificações sem conflitos de `feature.json`. O `switch.set` faz `git checkout` primeiro — a branch alvo já contém o `feature.json` correto. Durante a troca, faz auto-unlock da spec anterior via `lifecycle.unlock --spec-dir`.
-
-📖 [README da extensão](.specify/extensions/switch/README.md)
-
-### Comandos
-
-#### Comandos Core — Ciclo SDD
-
-| Comando | Descrição | Quando usar |
-|---------|-----------|-------------|
-| `./specify constitution` | Define princípios e constraints do projeto | Antes de qualquer especificação |
-| `./specify specify "..."` | Define requisitos de uma feature | Após constitution, antes de plan |
-| `./specify plan` | Cria plano técnico detalhado | Após specify, antes de tasks |
-| `./specify tasks` | Gera breakdown de tarefas | Após plan, antes de implement |
-| `./specify implement` | Executa implementação orientada por specs | Após tasks |
-| `./specify clarify` | Esclarece requisitos ambíguos | Durante specify ou implement |
-| `./specify analyze` | Analisa o projeto e sugere direções | A qualquer momento |
-| `./specify checklist` | Gera checklist de verificação | Antes de PR/deploy |
-| `./specify converge` | Converge artefatos spec desatualizados | Quando houver drift |
-| `./specify taskstoissues` | Converte tasks em issues do GitHub | Após tasks, para acompanhamento |
-
-#### Comandos das Extensões
-
-| Extensão | Comando | Descrição | Disparo automático |
-|----------|---------|-----------|--------------------|
-| **Git** | `speckit.git.initialize` | Inicializa repositório git | `before_constitution` |
-| | `speckit.git.feature` | Cria branch para feature | `before_specify` |
-| | `speckit.git.commit` | Auto-commit do progresso | `before_*` e `after_*` |
-| | `speckit.git.validate` | Valida estado da branch | Manual |
-| | `speckit.git.remote` | Detecta remote configurado | Manual |
-| **Agent-Context** | `speckit.agent-context.update` | Atualiza contexto do agente | `after_*` |
-| **Review** | `speckit.review.run` | Review completo (código, testes, tipos, erros, simplificação) | `after_implement` |
-| | `speckit.review.code` | Apenas code quality | Manual |
-| | `speckit.review.comments` | Análise de comentários | Manual |
-| | `speckit.review.tests` | Cobertura de testes | Manual |
-| | `speckit.review.errors` | Error handling | Manual |
-| | `speckit.review.types` | Type design | Manual |
-| | `speckit.review.simplify` | Simplificação de código | Manual |
-| **Verify** | `speckit.verify.run` | Valida implementação vs spec/plan/tasks | `after_implement` |
-| **Verify-Tasks** | `speckit.verify-tasks.run` | Detecta phantom tasks (tasks implementadas sem especificação) | `after_implement` |
-| **Sync** | `speckit.sync.analyze` | Detecta drift entre spec e código | `after_implement` |
-| | `speckit.sync.propose` | Propõe resoluções para drift | Manual |
-| | `speckit.sync.apply` | Aplica resoluções aprovadas | Manual |
-| | `speckit.sync.conflicts` | Detecta conflitos entre artefatos | Manual |
-| | `speckit.sync.backfill` | Gera spec a partir de código existente | Manual |
-| **Bugfix** | `speckit.bugfix.report` | Reporta bug e rastreia artefatos | Após identificar bug |
-| | `speckit.bugfix.patch` | Aplica patch e atualiza specs | Manual |
-| | `speckit.bugfix.verify` | Verifica consistência pós-patch | `after_implement` |
-| **Refine** | `speckit.refine.update` | Atualiza spec.md com nova requisição | Após nova solicitação |
-| | `speckit.refine.propagate` | Propaga mudanças para plan/tasks | Manual |
-| | `speckit.refine.diff` | Mostra diferenças entre artefatos | Manual |
-| | `speckit.refine.status` | Verifica se specs estão sincronizadas | `after_specify`, `after_plan` |
-| **Doctor** | `speckit.doctor.check` | Diagnóstico completo do projeto | Manual |
-| **Lifecycle** | `speckit.lifecycle.check` | Guard hook — bloqueia comandos se spec locked | `before_specify`, `before_clarify`, `before_plan`, `before_tasks`, `before_checklist`, `before_analyze`, `before_sync_apply`, `before_sync_backfill` |
-| | `speckit.lifecycle.lock` | Bloqueia comandos de escrita da spec ativa | Manual |
-| | `speckit.lifecycle.unlock` | Reabilita todos os comandos (ou `--spec-dir <path>`) | Manual |
-| | `speckit.lifecycle.status` | Mostra fase atual e disponibilidade de comandos | Manual |
-| | `speckit.lifecycle.write-agents` | Sincroniza regras de bloqueio com AGENTS.md | `after_lifecycle_lock/unlock` |
-| **Switch** | `speckit.switch.list` | Lista todas as specs disponíveis | Manual |
-| | `speckit.switch.set NNN` | Troca para outra spec (git checkout + auto-unlock lifecycle) | Manual |
-
-## 🧪 Testes
-
-- **`specify doctor`** — diagnóstico do projeto via CLI
-- **`speckit.doctor.check`** — diagnóstico completo (extensões, hooks, sincronia)
-- **`speckit.verify.run`** — valida implementação vs spec/plan/tasks
-- **`speckit.verify-tasks.run`** — detecta phantom tasks
-
-_Nota: `doctor.check` e `verify.run` são disparados automaticamente em hooks `after_*`._
-
-## 🔄 Atualizando seu Projeto
-
-Este repositório é um template. Para receber atualizações de novas versões:
-
-1. Copie o workflow de atualização para o seu projeto:
-   ```bash
-   cp .github/workflow-templates/update-from-template.yml .github/workflows/update-from-template.yml
-   ```
-2. Se você fez fork, edite `TEMPLATE_REPO` no workflow para apontar para o seu fork
-3. O workflow roda automaticamente toda segunda-feira e verifica novas releases
-4. Se houver atualização, um PR é aberto automaticamente com as mudanças
-
-### O que é atualizado
-
-| Atualizado | Preservado |
-|------------|------------|
-| `Dockerfile` | `README.md` |
-| `docker-compose.specify.yml` | `specs/` |
-| `specify` (entrypoint) | `.specify/memory/constitution.md` |
-| `post-create.sh` | `.env*` |
-| `.specify/` (extensões, scripts, templates) | Demais arquivos do projeto |
-
-### Atualização manual
-
-```bash
-git remote add template https://github.com/wagner-sousa/spec-kit-docker.git
-git fetch template tag vX.Y.Z
-git checkout FETCH_HEAD -- Dockerfile docker-compose.specify.yml specify post-create.sh .specify/ ':!.specify/memory/'
-echo "vX.Y.Z" > .template-version
-git add . && git commit -m "chore: update template to vX.Y.Z"
-```
-
-## 📄 Licença
-
-MIT. Veja [LICENSE](LICENSE).
-
-## 📬 Contato
-
-**Wagner Sousa** — [GitHub](https://github.com/wagner-sousa)
+## Estrutura do Projeto
+
+- `src/booking/` — código-fonte (data, eda, visualize, features, model, config)
+- `tests/` — suíte pytest (unit + integração)
+- `data/raw/` — dataset original | `data/processed/` — dados tratados
+- `outputs/figures/` — visualizações | `outputs/model/` — métricas do modelo
+- `run_analysis.py` — entrypoint CLI

@@ -31,13 +31,13 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 **Purpose**: Inicialização do projeto Python + container Docker
 
-- [ ] T001 Create project structure: `src/booking/`, `tests/unit/`, `tests/integration/`, `data/raw/`, `data/processed/`, `outputs/figures/`, `outputs/model/`
-- [ ] T002 [P] Create `pyproject.toml` with deps (pandas, numpy, matplotlib, seaborn, scikit-learn, pytest) and uv config
-- [ ] T003 [P] Create `requirements.txt` derivado do `uv.lock` (lock compatível com pyproject.toml)
-- [ ] T004 [P] Create `Dockerfile` with dev stage (uv, pytest) e stage de deploy baseado em `python:3.13-trixie`
-- [ ] T005 [P] Create `docker-compose.yml` com serviço `app` montando o repo e executando testes/análise no container
-- [ ] T006 [P] Verify/update `.gitignore` (patterns Python + dados processados + saídas) e create `.dockerignore` (excluir `data/processed/`, `outputs/`, `.git/`, `__pycache__/`)
-- [ ] T007 Verify dataset `data/raw/hotel_bookings.csv` presente (ou registrar origem Kaggle e comando de download)
+- [X] T001 Create project structure: `src/booking/`, `tests/unit/`, `tests/integration/`, `data/raw/`, `data/processed/`, `outputs/figures/`, `outputs/model/`
+- [X] T002 [P] Create `pyproject.toml` with deps (pandas, numpy, matplotlib, seaborn, scikit-learn, pytest) and uv config
+- [X] T003 [P] Create `requirements.txt` derivado do `uv.lock` (lock compatível com pyproject.toml)
+- [X] T004 [P] Create `Dockerfile` with dev stage (uv, pytest) e stage de deploy baseado em `python:3.13-trixie`
+- [X] T005 [P] Create `docker-compose.yml` com serviço `app` montando o repo e executando testes/análise no container
+- [X] T006 [P] Verify/update `.gitignore` (patterns Python + dados processados + saídas) e create `.dockerignore` (excluir `data/processed/`, `outputs/`, `.git/`, `__pycache__/`)
+- [X] T007 Verify dataset `data/raw/hotel_bookings.csv` presente (ou registrar origem Kaggle e comando de download)
 
 ---
 
@@ -47,9 +47,9 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 **⚠️ CRITICAL**: Nenhuma user story começa antes desta fase
 
-- [ ] T008 Create `src/booking/__init__.py` e `src/booking/config.py` com caminhos (DATA_RAW, DATA_PROCESSED, FIGURES_DIR, MODEL_DIR), seed global e hiperparâmetros
-- [ ] T009 Create `tests/conftest.py` com fixtures determinísticas (DataFrame pequeno de reservas baseado em colunas reais do dataset)
-- [ ] T010 Create `run_analysis.py` com CLI `--stage full|clean|eda|model` (stages lançam NotImplementedError até implementação — testes verificam interface)
+- [X] T008 Create `src/booking/__init__.py` e `src/booking/config.py` com caminhos (DATA_RAW, DATA_PROCESSED, FIGURES_DIR, MODEL_DIR), seed global e hiperparâmetros
+- [X] T009 Create `tests/conftest.py` com fixtures determinísticas (DataFrame pequeno de reservas baseado em colunas reais do dataset)
+- [X] T010 Create `run_analysis.py` com CLI `--stage full|clean|eda|model` (stages lançam NotImplementedError até implementação — testes verificam interface)
 
 **Checkpoint**: Fundação pronta — user stories podem iniciar em paralelo
 
@@ -65,20 +65,20 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T011 [P] [US1] Unit test load_csv + estrutura inicial (colunas, shape, tipos) + erro claro em arquivo ausente/corrompido em `tests/unit/test_data.py`
-- [ ] T012 [P] [US1] Unit test tratamento de nulos (children→0, country→Unknown, agent/company→0) em `tests/unit/test_data.py`
-- [ ] T013 [P] [US1] Unit test remoção de duplicados exatos em `tests/unit/test_data.py`
-- [ ] T014 [P] [US1] Unit test conversão de tipos (ints, categorical, mapeamento `arrival_date_month` → mês numérico) em `tests/unit/test_data.py`
-- [ ] T015 [P] [US1] Unit test outliers de `adr`/`lead_time` (IQR) — identificação e ação (clip/remover/manter) documentada conforme research D3 em `tests/unit/test_data.py`
+- [X] T011 [P] [US1] Unit test load_csv + estrutura inicial (colunas, shape, tipos) + erro claro em arquivo ausente/corrompido em `tests/unit/test_data.py`
+- [X] T012 [P] [US1] Unit test tratamento de nulos (children→0, country→Unknown, agent/company→0) em `tests/unit/test_data.py`
+- [X] T013 [P] [US1] Unit test remoção de duplicados exatos em `tests/unit/test_data.py`
+- [X] T014 [P] [US1] Unit test conversão de tipos (ints, categorical, mapeamento `arrival_date_month` → mês numérico) em `tests/unit/test_data.py`
+- [X] T015 [P] [US1] Unit test outliers de `adr`/`lead_time` (IQR) — identificação e ação (clip/remover/manter) documentada conforme research D3 em `tests/unit/test_data.py`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement `load_csv()` com erro claro em arquivo ausente/corrompido e inspeção de estrutura em `src/booking/data.py` (depends T011)
-- [ ] T017 [US1] Implement tratamento de nulos em `src/booking/data.py` (depends T012)
-- [ ] T018 [US1] Implement remoção de duplicados em `src/booking/data.py` (depends T013)
-- [ ] T019 [US1] Implement conversão/padronização de tipos em `src/booking/data.py` (depends T014)
-- [ ] T020 [US1] Implement detecção/tratamento de outliers (IQR) em `src/booking/data.py` (depends T015)
-- [ ] T021 [US1] Implement `clean()` ponta a ponta salvando `data/processed/hotel_bookings_clean.csv` + relatório de tratamento (contagens de nulos/dup/outliers)
+- [X] T016 [US1] Implement `load_csv()` com erro claro em arquivo ausente/corrompido e inspeção de estrutura em `src/booking/data.py` (depends T011)
+- [X] T017 [US1] Implement tratamento de nulos em `src/booking/data.py` (depends T012)
+- [X] T018 [US1] Implement remoção de duplicados em `src/booking/data.py` (depends T013)
+- [X] T019 [US1] Implement conversão/padronização de tipos em `src/booking/data.py` (depends T014)
+- [X] T020 [US1] Implement detecção/tratamento de outliers (IQR) em `src/booking/data.py` (depends T015)
+- [X] T021 [US1] Implement `clean()` ponta a ponta salvando `data/processed/hotel_bookings_clean.csv` + relatório de tratamento (contagens de nulos/dup/outliers)
 
 **Checkpoint**: US1 funcional e testável isoladamente
 
@@ -92,18 +92,18 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 ### Tests for User Story 2 (TDD) ⚠️
 
-- [ ] T022 [P] [US2] Unit test agrupamentos (cancelamento por hotel, taxa por hotel) em `tests/unit/test_eda.py`
-- [ ] T023 [P] [US2] Unit test lead time vs cancelamento (média/buckets) em `tests/unit/test_eda.py`
-- [ ] T024 [P] [US2] Unit test sazonalidade (cancelamento/ADR por mês) e país de origem (top N) em `tests/unit/test_eda.py`
-- [ ] T025 [P] [US2] Unit test tendência temporal (reservas/cancelamentos por mês/ano) em `tests/unit/test_eda.py`
-- [ ] T026 [P] [US2] Unit test que `visualize.py` gera arquivos PNG em `outputs/figures/` para cada gráfico em `tests/unit/test_eda.py`
+- [x] T022 [P] [US2] Unit test agrupamentos (cancelamento por hotel, taxa por hotel) em `tests/unit/test_eda.py`
+- [x] T023 [P] [US2] Unit test lead time vs cancelamento (média/buckets) em `tests/unit/test_eda.py`
+- [x] T024 [P] [US2] Unit test sazonalidade (cancelamento/ADR por mês) e país de origem (top N) em `tests/unit/test_eda.py`
+- [x] T025 [P] [US2] Unit test tendência temporal (reservas/cancelamentos por mês/ano) em `tests/unit/test_eda.py`
+- [x] T026 [P] [US2] Unit test que `visualize.py` gera arquivos PNG em `outputs/figures/` para cada gráfico em `tests/unit/test_eda.py`
 
 ### Implementation for User Story 2
 
-- [ ] T027 [US2] Implement filtros/ordenações/agrupamentos (GroupBy) e tabelas-resumo em `src/booking/eda.py` (depends T022–T025)
-- [ ] T028 [US2] Implement análises: cancelamento por hotel, lead time vs cancelamento, sazonalidade, ADR, país, tendência temporal em `src/booking/eda.py`
-- [ ] T029 [US2] Implement gráficos (matplotlib/seaborn) salvando PNGs nomeados em `outputs/figures/` em `src/booking/visualize.py` (depends T026)
-- [ ] T030 [US2] Implement `eda_stage()` conectando `data.py` → `eda.py` → `visualize.py` e imprimindo insights no console
+- [x] T027 [US2] Implement filtros/ordenações/agrupamentos (GroupBy) e tabelas-resumo em `src/booking/eda.py` (depends T022–T025)
+- [x] T028 [US2] Implement análises: cancelamento por hotel, lead time vs cancelamento, sazonalidade, ADR, país, tendência temporal em `src/booking/eda.py`
+- [x] T029 [US2] Implement gráficos (matplotlib/seaborn) salvando PNGs nomeados em `outputs/figures/` em `src/booking/visualize.py` (depends T026)
+- [x] T030 [US2] Implement `eda_stage()` conectando `data.py` → `eda.py` → `visualize.py` e imprimindo insights no console
 
 **Checkpoint**: US1 + US2 funcionais independentemente
 
@@ -117,17 +117,17 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 ### Tests for User Story 3 (TDD) ⚠️
 
-- [ ] T031 [P] [US3] Unit test feature engineering (datas → total_noites, mes numérico; encoding categóricas; exclusão de `reservation_status*`) em `tests/unit/test_features.py`
-- [ ] T032 [P] [US3] Unit test divisão estratificada por `is_canceled` (proporção preservada, seed fixa) em `tests/unit/test_model.py`
-- [ ] T033 [P] [US3] Unit test treino Random Forest/Árvore e métricas de saída (acurácia, matriz de confusão, precisão/recall/F1) em `tests/unit/test_model.py`
+- [x] T031 [P] [US3] Unit test feature engineering (datas → total_noites, mes numérico; encoding categóricas; exclusão de `reservation_status*`) em `tests/unit/test_features.py`
+- [x] T032 [P] [US3] Unit test divisão estratificada por `is_canceled` (proporção preservada, seed fixa) em `tests/unit/test_model.py`
+- [x] T033 [P] [US3] Unit test treino Random Forest/Árvore e métricas de saída (acurácia, matriz de confusão, precisão/recall/F1) em `tests/unit/test_model.py`
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Implement feature engineering em `src/booking/features.py` registrando decisões de encoding (depends T031)
-- [ ] T035 [US3] Implement divisão treino/teste estratificada com `random_state` fixo em `src/booking/model.py` (depends T032)
-- [ ] T036 [US3] Implement treino de classificação (Árvore de Decisão e Random Forest) em `src/booking/model.py` (depends T033)
-- [ ] T037 [US3] Implement avaliação: acurácia, matriz de confusão e relatório de classificação em `src/booking/model.py`
-- [ ] T038 [US3] Implement `model_stage()` salvando `outputs/model/metrics.json` + interpretação dos resultados no console
+- [x] T034 [US3] Implement feature engineering em `src/booking/features.py` registrando decisões de encoding (depends T031)
+- [x] T035 [US3] Implement divisão treino/teste estratificada com `random_state` fixo em `src/booking/model.py` (depends T032)
+- [x] T036 [US3] Implement treino de classificação (Árvore de Decisão e Random Forest) em `src/booking/model.py` (depends T033)
+- [x] T037 [US3] Implement avaliação: acurácia, matriz de confusão e relatório de classificação em `src/booking/model.py`
+- [x] T038 [US3] Implement `model_stage()` salvando `outputs/model/metrics.json` + interpretação dos resultados no console
 
 ---
 
@@ -135,9 +135,9 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 **Purpose**: Orquestração ponta a ponta + integração no container
 
-- [ ] T039 Integration test ponta a ponta (dados → limpeza → AED → modelo) com dataset pequeno em `tests/integration/test_pipeline.py`
-- [ ] T040 Implement `full` stage em `run_analysis.py` encadeando clean → eda → model
-- [ ] T041 Verificar pipeline completa rodando no container (`docker compose exec app uv run python run_analysis.py --stage full`) e registar resultado no quickstart
+- [x] T039 Integration test ponta a ponta (dados → limpeza → AED → modelo) com dataset pequeno em `tests/integration/test_pipeline.py`
+- [x] T040 Implement `full` stage em `run_analysis.py` encadeando clean → eda → model
+- [x] T041 Verificar pipeline completa rodando no container (`docker compose exec app uv run python run_analysis.py --stage full`) e registar resultado no quickstart
 
 ---
 
@@ -145,10 +145,10 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 
 **Purpose**: Documentação, entrega e validação final
 
-- [ ] T042 Write `README.md` com: identificação do projeto e autor, descrição das etapas, decisões de tratamento, principais insights da AED, análise dos resultados do modelo (documentação > 800 caracteres)
-- [ ] T043 Verify outputs: `outputs/figures/*.png` e `outputs/model/metrics.json` gerados pela pipeline completa
-- [ ] T044 Run full test suite no container (`uv run pytest -q`) — 100% verde
-- [ ] T045 Validar pacote de entrega: compactar projeto em `.zip` ≤ 20 MB contendo código, dataset `data/raw/hotel_bookings.csv`, visualizações e README (remover registros do dataset se exceder, registrando a remoção)
+- [x] T042 Write `README.md` com: identificação do projeto e autor, descrição das etapas, decisões de tratamento, principais insights da AED, análise dos resultados do modelo (documentação > 800 caracteres)
+- [x] T043 Verify outputs: `outputs/figures/*.png` e `outputs/model/metrics.json` gerados pela pipeline completa
+- [x] T044 Run full test suite no container (`uv run pytest -q`) — 100% verde
+- [x] T045 Validar pacote de entrega: compactar projeto em `.zip` ≤ 20 MB contendo código, dataset `data/raw/hotel_bookings.csv`, visualizações e README (remover registros do dataset se exceder, registrando a remoção)
 
 ---
 

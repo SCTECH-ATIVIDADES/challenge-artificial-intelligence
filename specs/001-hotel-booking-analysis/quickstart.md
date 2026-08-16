@@ -43,6 +43,20 @@ docker compose exec app uv run python run_analysis.py --stage full
   classificação
 - Documentação `README.md` com os 5 tópicos obrigatórios (> 800 caracteres)
 
+## Resultados observados (validação T041)
+
+Executado em 2026-08-16 no container (`docker compose run --rm app`):
+
+- Suíte de testes: **22 passed** (US1 ×9, US2 ×6, US3 ×6, integração ×1)
+- Pipeline completa `--stage full`: OK
+  - `data/processed/hotel_bookings_clean.csv` + relatório de tratamento gerados
+  - 6 figuras em `outputs/figures/`
+  - `outputs/model/metrics.json` salvo
+- Métricas (holdout estratificado 20%, seed 42):
+  - Decision Tree: acurácia 0.814, F1(cancelado) 0.641
+  - Random Forest: acurácia 0.829, F1(cancelado) 0.634
+  - Melhor por acurácia: Random Forest
+
 ## Pacote de entrega
 
 Compactar em `.zip`/`.rar` ≤ 20 MB: código-fonte, `data/raw/hotel_bookings.csv`,

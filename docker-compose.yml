@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      target: dev
+    container_name: hotel-booking-app
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: ["/bin/sh", "-c", "uv sync && uv run pytest -q"]
