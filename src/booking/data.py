@@ -166,6 +166,7 @@ def treat_outliers(df, report=False):
 def clean(df, output_path=config.DATA_PROCESSED):
     """Pipeline de limpeza ponta a ponta; salva CSV processado e relatório."""
     df = treat_nulls(df)
+    nulos_tratados = getattr(df, "_nulos_tratados", 0)
 
     df, n_dups = drop_duplicates(df)
 
@@ -174,7 +175,7 @@ def clean(df, output_path=config.DATA_PROCESSED):
     df, outlier_report = treat_outliers(df, report=True)
 
     report = {
-        "nulos_tratados": getattr(df, "_nulos_tratados", 0),
+        "nulos_tratados": nulos_tratados,
         "duplicados_removidos": n_dups,
         "linhas_finais": len(df),
         "adr_invalid_removed": outlier_report["adr_invalid_removed"],

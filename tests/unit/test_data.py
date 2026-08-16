@@ -89,7 +89,7 @@ def test_clean_end_to_end(sample_df, tmp_path):
     report = data.clean(sample_df.copy(), output_path=out)
 
     assert out.exists()
-    assert "nulos_tratados" in report
+    assert report["nulos_tratados"] > 0
     assert "duplicados_removidos" in report
     assert "linhas_finais" in report
     df_saved = pd.read_csv(out)
