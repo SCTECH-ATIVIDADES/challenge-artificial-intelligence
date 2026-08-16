@@ -1,50 +1,99 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT — 2026-08-16
+- Version: template (unversioned) → 1.0.0 (initial adoption)
+- Modified principles: none (no prior version)
+- Added sections: Core Principles I–V; "Requisitos de Entrega e Avaliação";
+  "Fluxo de Desenvolvimento e Gate de Qualidade"; Governance
+- Removed sections: none
+- Templates: plan-template.md ✅ aligned (Constitution Check gate generic);
+  spec-template.md ✅; tasks-template.md ✅; checklist-template.md ✅
+- Deferred items: none
+- TODOs: none
+-->
+
+# Hotel Booking Demand Challenge Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Reproducibilidade
+O fluxo completo — importação dos dados, limpeza, AED, modelagem e avaliação —
+deve ser executável de ponta a ponta a partir de um único notebook ou script
+Python. Seeds aleatórias (`random_state`) MUST ser fixadas para divisão
+treino/teste e treinamento do modelo. Versões de Python e das bibliotecas
+usadas SHOULD ser registradas (`requirements.txt` ou equivalente). O dataset
+original MUST permanecer disponível dentro do projeto (ou seu caminho de
+origem registrado), sem download implícito em tempo de execução.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Higiene de Dados (NON-NEGOTIABLE)
+Valores nulos, duplicados, tipos de variáveis e outliers MUST ser verificados
+e tratados explicitamente antes de qualquer análise ou modelagem. Nenhum
+tratamento pode ser silencioso: toda decisão de imputação, remoção ou conversão
+MUST ser justificada e documentada. A conversão entre variáveis categóricas e
+numéricas SHOULD ser explícita (encoding) e registrada. Dados tratados MUST
+ser reproduzíveis a partir dos dados brutos (nunca editar o arquivo original).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. AED Antes da Modelagem (NON-NEGOTIABLE)
+Nenhum modelo MUST ser treinado antes da conclusão da análise exploratória.
+A AED MUST incluir: aplicação de filtros, ordenações e agrupamentos
+(`groupby`), análise das variáveis relevantes e investigação de relações entre
+variáveis (ex.: lead time vs cancelamento, sazonalidade, tarifa diária, país
+de origem, tendência temporal). A variável-alvo `is_canceled` MUST ser
+analisada (distribuição de reservas e cancelamentos por tipo de hotel).
+Insights obtidos na AED MUST ser documentados e orientar o feature engineering.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Padrão de Modelagem e Avaliação
+A variável-alvo MUST ser `is_canceled`. O projeto MUST criar variáveis
+derivadas (feature engineering), separar os dados em treino e teste e treinar
+um modelo de classificação (ex.: Árvore de Decisão, Random Forest). A
+avaliação MUST incluir acurácia, matriz de confusão e relatório de
+classificação com precisão, recall e F1-score. Resultados do modelo MUST ser
+interpretados, não apenas reportados numericamente.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Visualização e Documentação
+Gráficos MUST ser gerados para apoiar a interpretação dos dados e salvos como
+arquivos de saída (imagens/relatórios). A documentação MUST conter:
+identificação do projeto e autor, descrição das etapas de desenvolvimento,
+principais decisões de tratamento dos dados, principais insights da AED e
+breve análise dos resultados do modelo. Para pontuação máxima no critério de
+documentação, o texto MUST ultrapassar 800 caracteres.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Requisitos de Entrega e Avaliação
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+A entrega MUST ser um único arquivo compactado (.zip ou .rar) com no máximo
+20 MB, contendo: código-fonte (notebook ou script em Python), dataset em CSV,
+visualizações geradas e arquivo de documentação (.md, .txt, .doc, .docx ou
+.pdf). Caso o pacote exceda 20 MB, o dataset MAY ser simplificado com remoção
+de registros, desde que a remoção seja registrada. Submissão corrompida,
+inexecutável ou fora do escopo do desafio recebe nota 0, sem aplicação dos
+demais critérios.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Os pesos da avaliação são: Documentação 30%, Linguagens e arquivos utilizados
+30%, Desenvolvimento e codificação 40%. O critério de codificação avalia:
+importação e tratamento dos dados, AED, visualizações, modelagem preditiva,
+geração de insights e boas práticas gerais (código organizado, estrutura
+clara, ausência de erros de execução).
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Fluxo de Desenvolvimento e Gate de Qualidade
+
+As etapas MUST ser seguidas na ordem: importação e compreensão dos dados →
+tratamento e preparação → análise exploratória com visualizações → feature
+engineering → modelagem preditiva → avaliação → documentação. O código MUST
+executar sem falhas críticas do início ao fim. Boas práticas: código
+organizado e legível, nomes claros de variáveis e funções, comentários em
+PT-BR quando presentes. Versionamento no GitHub MAY ser utilizado, desde que
+o pacote entregue contenha todos os arquivos necessários para avaliação.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constituição prevalece sobre todas as outras práticas de desenvolvimento
+no projeto. Emendas MUST ser documentadas, aprovadas e acompanhadas de plano
+de migração, respeitando o versionamento semântico: MAJOR para redefinição ou
+remoção de princípios, MINOR para adição ou expansão material de orientação,
+PATCH para esclarecimentos e correções de redação. Todo PR, revisão e gate de
+verificação MUST checar conformidade com os princípios desta constituição;
+violações de princípios MUST (NON-NEGOTIABLE) são críticas e bloqueiam merge,
+exigindo correção do artefato — não diluição do princípio. Mudanças nos
+princípios ocorrem apenas via atualização explícita desta constituição, fora
+dos fluxos de especificação e verificação.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-08-16 | **Last Amended**: 2026-08-16
