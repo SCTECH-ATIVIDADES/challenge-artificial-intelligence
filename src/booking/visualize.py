@@ -114,7 +114,7 @@ def matriz_confusao(cm, nome_modelo: str, figuras_dir: Path) -> Path:
         cbar=False,
         ax=ax,
     )
+    _figura(ax, f"Matriz de confusão — {nome_modelo}")
     ax.set_xlabel("Previsto")
     ax.set_ylabel("Real")
-    _figura(ax, f"Matriz de confusão — {nome_modelo}")
     return _salvar(fig, f"matriz_confusao_{nome_modelo}.png", figuras_dir)
