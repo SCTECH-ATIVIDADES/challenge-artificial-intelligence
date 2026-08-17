@@ -85,12 +85,19 @@ avaliação e leitura dos resultados.
 
 ### Edge Cases
 
-- Dataset maior que 20 MB no pacote compactado → registros podem ser removidos,
-  com a remoção registrada
+- Dataset maior que 20 MB no pacote compactado → registros podem ser removidos
+  pelo dev, com a remoção registrada (empacotamento é responsabilidade do dev)
 - Arquivo de dados ausente ou corrompido → importação falha de forma clara e
   direciona correção
 - Desbalanceamento entre cancelados e não cancelados → abordagem de avaliação
   deve considerar a distribuição real do alvo
+
+## Clarifications
+
+### Session 2026-08-16
+
+- Q: O projeto deve gerar o arquivo .zip de entrega? → A: Não; o empacotamento
+  (.zip/.rar) é feito pelo dev
 
 ## Requirements *(mandatory)*
 
@@ -117,8 +124,9 @@ avaliação e leitura dos resultados.
 - **FR-010**: O projeto MUST gerar documentação com identificação, etapas de
   desenvolvimento, decisões de tratamento, insights da AED e análise dos
   resultados do modelo
-- **FR-011**: O projeto MUST incluir visualizações e dataset no pacote de
-  entrega, dentro do limite de 20 MB
+- **FR-011**: O projeto MUST disponibilizar código, dataset, visualizações e
+  documentação completos e prontos para empacotamento (que caibam em pacote
+  único ≤ 20 MB); a geração do arquivo compactado é responsabilidade do dev
 
 ### Key Entities *(include if feature involves data)*
 
@@ -133,8 +141,9 @@ avaliação e leitura dos resultados.
 
 ### Measurable Outcomes
 
-- **SC-001**: Pacote de entrega único (.zip/.rar) com no máximo 20 MB,
-  contendo código, dataset, visualizações e documentação
+- **SC-001**: Artefatos do projeto (código, dataset, visualizações,
+  documentação) cabem em pacote único ≤ 20 MB; o empacotamento (.zip/.rar) é
+  feito pelo dev
 - **SC-002**: Documentação com mais de 800 caracteres cobrindo os cinco
   tópicos obrigatórios (identificação, etapas, decisões, insights, resultados)
 - **SC-003**: Análise exploratória cobre as seis frentes exigidas:
@@ -150,10 +159,11 @@ avaliação e leitura dos resultados.
 - Projeto desenvolvido em Python (linguagem exigida pelo desafio), com
   bibliotecas adequadas à análise de dados e aprendizado de máquina
 - Dataset obtido da fonte pública indicada (Kaggle — Hotel Booking Demand)
-- Ambiente de análise pode ser notebook ou script em Python; o pacote entregue
-  deve conter tudo que o projeto precisa para executar
+- Ambiente de análise pode ser notebook ou script em Python; os artefatos do
+  projeto (código, dataset, visualizações, documentação) devem estar completos
+  para o dev empacotar e entregar
 - Código versionado no GitHub é opcional e não substitui o pacote compactado
-  exigido na tarefa
+  exigido na tarefa (gerado pelo dev)
 - Comentários e documentação em PT-BR
 - Entrega condicionada ao cronograma do ciclo 2 da Carreira Tech (SCTEC),
   antes da avaliação regular do curso
