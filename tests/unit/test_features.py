@@ -79,3 +79,17 @@ def test_metricas_modelo(sample_df_clean):
         rep = metricas["classification_report"]
         assert "0" in rep and "1" in rep
         assert set(rep["0"]) >= {"precision", "recall", "f1-score", "support"}
+
+
+def test_avaliar_expoe_confusion_matrix_int(sample_df_clean):
+    """T005: avaliar() expõe confusion_matrix 2x2 com valores int (para figura)."""
+    from booking import model
+
+    X, y = features.criar_features(sample_df_clean)
+    X_train, X_test, y_train, y_test = model.split_data(X, y)
+    modelo = model.treinar_modelos(X_train, y_train)["random_forest"]
+
+    metricas = model.avaliar(modelo, X_test, y_test)
+    conf = metricas["confusion_matrix"]
+    assert len(conf) == 2 and all(len(linha) == 2 for linha in conf)
+    assert all(isinstance(v, (int, np.integer)) for linha in conf for v in linha)

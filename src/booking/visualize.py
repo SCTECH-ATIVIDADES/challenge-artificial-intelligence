@@ -97,3 +97,24 @@ def gerar_figuras(df: pd.DataFrame, figuras_dir: Path) -> list:
         pais_origem(df, figuras_dir),
         tendencia_temporal(df, figuras_dir),
     ]
+
+
+def matriz_confusao(cm, nome_modelo: str, figuras_dir: Path) -> Path:
+    """Heatmap da matriz de confusão por modelo, salvo como PNG (feature 002)."""
+    import numpy as np
+
+    fig, ax = plt.subplots(figsize=(5, 4))
+    sns.heatmap(
+        np.array(cm),
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        xticklabels=["Não cancelado", "Cancelado"],
+        yticklabels=["Não cancelado", "Cancelado"],
+        cbar=False,
+        ax=ax,
+    )
+    ax.set_xlabel("Previsto")
+    ax.set_ylabel("Real")
+    _figura(ax, f"Matriz de confusão — {nome_modelo}")
+    return _salvar(fig, f"matriz_confusao_{nome_modelo}.png", figuras_dir)

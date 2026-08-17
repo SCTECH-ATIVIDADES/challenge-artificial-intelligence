@@ -31,8 +31,8 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 **Purpose**: Confirmar que os pré-requisitos do feature 001 estão prontos antes de estender
 
-- [ ] T001 Verify baseline feature 001: `data/processed/hotel_bookings_clean.csv`, `outputs/figures/` (6 PNGs AED), `outputs/model/metrics.json` existem e `run_analysis.py --stage full` executa sem falhas
-- [ ] T002 [P] Add `data/sampled/` ao `.gitignore` (+ `challenge_ia_wagner_sousa.zip` — artefato futuro do dev, fora do escopo do projeto)
+- [X] T001 Verify baseline feature 001: `data/processed/hotel_bookings_clean.csv`, `outputs/figures/` (6 PNGs AED), `outputs/model/metrics.json` existem e `run_analysis.py --stage full` executa sem falhas
+- [X] T002 [P] Add `data/sampled/` ao `.gitignore` (+ `challenge_ia_wagner_sousa.zip` — artefato futuro do dev, fora do escopo do projeto)
 
 ---
 
@@ -46,15 +46,15 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T003 [P] [US1] Unit test `matriz_confusao(cm, nome_modelo, figuras_dir)` gera arquivo PNG em `tests/unit/test_visualize_matrix.py`
-- [ ] T004 [P] [US1] Unit test PNGs com nomes distintos por modelo (`matriz_confusao_decision_tree` / `matriz_confusao_random_forest`) em `tests/unit/test_visualize_matrix.py`
-- [ ] T005 [P] [US1] Unit test `model.avaliar()` retorna `confusion_matrix` acessível para a figura (estrutura 2x2, valores int) em `tests/unit/test_features.py`
+- [X] T003 [P] [US1] Unit test `matriz_confusao(cm, nome_modelo, figuras_dir)` gera arquivo PNG em `tests/unit/test_visualize_matrix.py`
+- [X] T004 [P] [US1] Unit test PNGs com nomes distintos por modelo (`matriz_confusao_decision_tree` / `matriz_confusao_random_forest`) em `tests/unit/test_visualize_matrix.py`
+- [X] T005 [P] [US1] Unit test `model.avaliar()` retorna `confusion_matrix` acessível para a figura (estrutura 2x2, valores int) em `tests/unit/test_features.py`
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Implement `matriz_confusao(cm, nome_modelo, figuras_dir)` em `src/booking/visualize.py` — `seaborn.heatmap` annot=True fmt='d', rótulos `Não cancelado`/`Cancelado`, salva PNG (depends T003)
-- [ ] T007 [US1] Garantir que `avaliar()` em `src/booking/model.py` expõe a `confusion_matrix` no resultado (sem duplicar computação) (depends T005)
-- [ ] T008 [US1] Integrar geração das 2 figuras da matriz de confusão em `model_stage()` de `run_analysis.py` — chama `visualize.matriz_confusao()` por modelo treinado (depends T006)
+- [X] T006 [US1] Implement `matriz_confusao(cm, nome_modelo, figuras_dir)` em `src/booking/visualize.py` — `seaborn.heatmap` annot=True fmt='d', rótulos `Não cancelado`/`Cancelado`, salva PNG (depends T003)
+- [X] T007 [US1] Garantir que `avaliar()` em `src/booking/model.py` expõe a `confusion_matrix` no resultado (sem duplicar computação) (depends T005)
+- [X] T008 [US1] Integrar geração das 2 figuras da matriz de confusão em `model_stage()` de `run_analysis.py` — chama `visualize.matriz_confusao()` por modelo treinado (depends T006)
 
 **Checkpoint**: US1 funcional — `--stage model` gera 2 PNGs novos + 6 AED = 8 figuras
 
@@ -68,15 +68,15 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 ### Tests for User Story 2 (TDD) ⚠️
 
-- [ ] T009 [P] [US2] Unit test `amostrar(df, n, seed)` retorna `n` linhas em `tests/unit/test_sample.py`
-- [ ] T010 [P] [US2] Unit test `amostrar()` preserva proporção de `is_canceled` (desvio ≤ 1 p.p. vs entrada) em `tests/unit/test_sample.py`
-- [ ] T011 [P] [US2] Unit test `amostrar()` determinístico — mesma seed → resultado byte-idêntico em `tests/unit/test_sample.py`
-- [ ] T012 [P] [US2] Unit test amostra vem de `data/processed/hotel_bookings_clean.csv`, dataset raw permanece intacto e fonte ausente/corrompida → erro claro em `tests/unit/test_sample.py`
+- [X] T009 [P] [US2] Unit test `amostrar(df, n, seed)` retorna `n` linhas em `tests/unit/test_sample.py`
+- [X] T010 [P] [US2] Unit test `amostrar()` preserva proporção de `is_canceled` (desvio ≤ 1 p.p. vs entrada) em `tests/unit/test_sample.py`
+- [X] T011 [P] [US2] Unit test `amostrar()` determinístico — mesma seed → resultado byte-idêntico em `tests/unit/test_sample.py`
+- [X] T012 [P] [US2] Unit test amostra vem de `data/processed/hotel_bookings_clean.csv`, dataset raw permanece intacto e fonte ausente/corrompida → erro claro em `tests/unit/test_sample.py`
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Implement `amostrar(df, n=40000, seed=config.SEED)` em `src/booking/sample.py` — estratificação `groupby('is_canceled').sample(frac, random_state=seed)` + shuffle determinístico; `n=40000` dentro do range 40–50 mil do spec; retorna desvio da proporção (depends T009–T011)
-- [ ] T014 [US2] Adicionar stage `sample` ao CLI `run_analysis.py` salvando `data/sampled/hotel_bookings_amostra.csv` a partir de `config.DATA_PROCESSED`, com erro claro se a fonte estiver ausente/corrompida (depends T013)
+- [X] T013 [US2] Implement `amostrar(df, n=40000, seed=config.SEED)` em `src/booking/sample.py` — estratificação `groupby('is_canceled').sample(frac, random_state=seed)` + shuffle determinístico; `n=40000` dentro do range 40–50 mil do spec; retorna desvio da proporção (depends T009–T011)
+- [X] T014 [US2] Adicionar stage `sample` ao CLI `run_analysis.py` salvando `data/sampled/hotel_bookings_amostra.csv` a partir de `config.DATA_PROCESSED`, com erro claro se a fonte estiver ausente/corrompida (depends T013)
 
 **Checkpoint**: US2 funcional — amostra gerada, reprodutível e com proporção preservada
 
@@ -86,9 +86,9 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 **Purpose**: Pipeline ponta a ponta regenera todos os artefatos + validação final
 
-- [ ] T015 Integration test: pipeline completo (clean → eda → model) gera matrizes de confusão; amostra gerada preserva proporção em `tests/integration/test_pipeline.py`
-- [ ] T016 Verificar no container: `docker compose run --rm app /bin/sh -c "uv run python run_analysis.py --stage full"` + `--stage sample` → 8 PNGs + `data/sampled/hotel_bookings_amostra.csv` gerados; registrar resultados em `specs/002-empacotamento-entrega/quickstart.md`
-- [ ] T017 Rodar suíte completa no container (`docker compose run --rm app`) — 100% verde (existentes + novos)
+- [X] T015 Integration test: pipeline completo (clean → eda → model) gera matrizes de confusão; amostra gerada preserva proporção em `tests/integration/test_pipeline.py`
+- [X] T016 Verificar no container: `docker compose run --rm app /bin/sh -c "uv run python run_analysis.py --stage full"` + `--stage sample` → 8 PNGs + `data/sampled/hotel_bookings_amostra.csv` gerados; registrar resultados em `specs/002-empacotamento-entrega/quickstart.md`
+- [X] T017 Rodar suíte completa no container (`docker compose run --rm app`) — 100% verde (existentes + novos)
 
 ---
 
@@ -96,9 +96,9 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 **Purpose**: Documentação e alinhamento com constituição
 
-- [ ] T018 Registrar simplificação da amostragem no `README.md` (remoção de registros para entrega, desvio de proporção medido, seed fixa) — constituição II
-- [ ] T019 Documentar no `README.md` novos comandos (`--stage sample`) e figuras de matriz de confusão geradas
-- [ ] T020 Verify outputs finais: `outputs/figures/` (8 PNGs: 6 AED + 2 matrizes), `data/sampled/hotel_bookings_amostra.csv`, `outputs/model/metrics.json`
+- [X] T018 Registrar simplificação da amostragem no `README.md` (remoção de registros para entrega, desvio de proporção medido, seed fixa) — constituição II
+- [X] T019 Documentar no `README.md` novos comandos (`--stage sample`) e figuras de matriz de confusão geradas
+- [X] T020 Verify outputs finais: `outputs/figures/` (8 PNGs: 6 AED + 2 matrizes), `data/sampled/hotel_bookings_amostra.csv`, `outputs/model/metrics.json`
 
 ---
 

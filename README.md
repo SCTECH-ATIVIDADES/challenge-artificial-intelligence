@@ -23,8 +23,11 @@ está 100% verde.
    e codifica categóricas; `src/booking/model.py` divide treino/teste de forma
    estratificada e treina Árvore de Decisão e Random Forest, avaliando com
    acurácia, matriz de confusão e relatório de classificação.
-4. **Orquestração**: `run_analysis.py --stage full|clean|eda|model` executa o
-   fluxo ponta a ponta dentro do container.
+4. **Orquestração**: `run_analysis.py --stage full|clean|eda|model|sample`
+   executa o fluxo ponta a ponta dentro do container. O estágio `model` também
+   gera as figuras das matrizes de confusão de cada modelo
+   (`outputs/figures/matriz_confusao_*.png`), e o estágio `sample` gera a
+   amostra estratificada em `data/sampled/hotel_bookings_amostra.csv`.
 
 ## 2. Decisões de Tratamento de Dados
 
@@ -40,6 +43,13 @@ está 100% verde.
 
 O arquivo original nunca é editado: os dados tratados são salvos em
 `data/processed/hotel_bookings_clean.csv`, reproduzíveis a partir do bruto.
+
+Para fins de empacotamento da entrega (limite de 20 MB), o projeto oferece uma
+**amostra reproduzível** de 40.000 registros (`src/booking/sample.py`): amostragem
+estratificada por `is_canceled` com seed fixa (42), preservando a proporção de
+cancelamento do dataset original (desvio medido: 0.00 p.p.). A remoção de
+registros para a entrega é registrada neste documento; o dataset completo
+permanece intacto em `data/raw/hotel_bookings.csv` (119.390 linhas).
 
 ## 3. Principais Insights da AED
 
@@ -79,12 +89,13 @@ falsos negativos (cancelamentos não previstos), tolerável nesse contexto.
 ```bash
 docker compose run --rm app               # uv sync + suíte de testes
 docker compose run --rm app /bin/sh -c "uv run python run_analysis.py --stage full"
+docker compose run --rm app /bin/sh -c "uv run python run_analysis.py --stage sample"
 ```
 
 ## Estrutura do Projeto
 
-- `src/booking/` — código-fonte (data, eda, visualize, features, model, config)
+- `src/booking/` — código-fonte (data, eda, visualize, features, model, sample, config)
 - `tests/` — suíte pytest (unit + integração)
-- `data/raw/` — dataset original | `data/processed/` — dados tratados
-- `outputs/figures/` — visualizações | `outputs/model/` — métricas do modelo
+- `data/raw/` — dataset original | `data/processed/` — dados tratados | `data/sampled/` — amostra da entrega
+- `outputs/figures/` — visualizações (6 AED + 2 matrizes de confusão) | `outputs/model/` — métricas do modelo
 - `run_analysis.py` — entrypoint CLI
