@@ -87,8 +87,9 @@ explicitamente autorizada pelo desafio.
 - **FR-003**: O projeto MUST gerar uma amostra reprodutível do dataset com
   seed fixa, contendo 40–50 mil registros (~5–7 MB), preservando a proporção
   de `is_canceled`
-- **FR-004**: O dataset completo MUST permanecer no repositório; apenas a
-  amostra entra no pacote de entrega (empacotado pelo dev)
+- **FR-004**: O dataset completo MUST permanecer no repositório; a amostra é a
+  opção recomendada para o pacote de entrega (empacotado pelo dev), que também
+  pode usar o dataset completo desde que respeite o limite de 20 MB
 - **FR-005**: O pipeline MUST regenerar todas as figuras (incluindo matrizes
   de confusão) e o `metrics.json` de ponta a ponta, sem falhas críticas
 

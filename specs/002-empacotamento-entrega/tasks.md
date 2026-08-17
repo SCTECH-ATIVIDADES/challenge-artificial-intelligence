@@ -32,7 +32,7 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 **Purpose**: Confirmar que os pré-requisitos do feature 001 estão prontos antes de estender
 
 - [ ] T001 Verify baseline feature 001: `data/processed/hotel_bookings_clean.csv`, `outputs/figures/` (6 PNGs AED), `outputs/model/metrics.json` existem e `run_analysis.py --stage full` executa sem falhas
-- [ ] T002 [P] Add `data/sampled/` e `challenge_ia_wagner_sousa.zip` ao `.gitignore`
+- [ ] T002 [P] Add `data/sampled/` ao `.gitignore` (+ `challenge_ia_wagner_sousa.zip` — artefato futuro do dev, fora do escopo do projeto)
 
 ---
 
@@ -48,7 +48,7 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 
 - [ ] T003 [P] [US1] Unit test `matriz_confusao(cm, nome_modelo, figuras_dir)` gera arquivo PNG em `tests/unit/test_visualize_matrix.py`
 - [ ] T004 [P] [US1] Unit test PNGs com nomes distintos por modelo (`matriz_confusao_decision_tree` / `matriz_confusao_random_forest`) em `tests/unit/test_visualize_matrix.py`
-- [ ] T005 [P] [US1] Unit test `model.avaliar()` retorna `confusion_matrix` acessível para a figura (estrutura 2x2, valores int) em `tests/unit/test_visualize_matrix.py`
+- [ ] T005 [P] [US1] Unit test `model.avaliar()` retorna `confusion_matrix` acessível para a figura (estrutura 2x2, valores int) em `tests/unit/test_features.py`
 
 ### Implementation for User Story 1
 
@@ -71,12 +71,12 @@ description: "Task list for confusion matrix figures and reproducible dataset sa
 - [ ] T009 [P] [US2] Unit test `amostrar(df, n, seed)` retorna `n` linhas em `tests/unit/test_sample.py`
 - [ ] T010 [P] [US2] Unit test `amostrar()` preserva proporção de `is_canceled` (desvio ≤ 1 p.p. vs entrada) em `tests/unit/test_sample.py`
 - [ ] T011 [P] [US2] Unit test `amostrar()` determinístico — mesma seed → resultado byte-idêntico em `tests/unit/test_sample.py`
-- [ ] T012 [P] [US2] Unit test amostra vem de `data/processed/hotel_bookings_clean.csv` e dataset raw permanece intacto em `tests/unit/test_sample.py`
+- [ ] T012 [P] [US2] Unit test amostra vem de `data/processed/hotel_bookings_clean.csv`, dataset raw permanece intacto e fonte ausente/corrompida → erro claro em `tests/unit/test_sample.py`
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Implement `amostrar(df, n=40000, seed=config.SEED)` em `src/booking/sample.py` — estratificação `groupby('is_canceled').sample(frac, random_state=seed)` + shuffle determinístico; retorna desvio da proporção (depends T009–T011)
-- [ ] T014 [US2] Adicionar stage `sample` ao CLI `run_analysis.py` salvando `data/sampled/hotel_bookings_amostra.csv` a partir de `config.DATA_PROCESSED` (depends T013)
+- [ ] T013 [US2] Implement `amostrar(df, n=40000, seed=config.SEED)` em `src/booking/sample.py` — estratificação `groupby('is_canceled').sample(frac, random_state=seed)` + shuffle determinístico; `n=40000` dentro do range 40–50 mil do spec; retorna desvio da proporção (depends T009–T011)
+- [ ] T014 [US2] Adicionar stage `sample` ao CLI `run_analysis.py` salvando `data/sampled/hotel_bookings_amostra.csv` a partir de `config.DATA_PROCESSED`, com erro claro se a fonte estiver ausente/corrompida (depends T013)
 
 **Checkpoint**: US2 funcional — amostra gerada, reprodutível e com proporção preservada
 
