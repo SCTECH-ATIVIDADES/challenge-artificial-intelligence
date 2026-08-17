@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Matrizes de Confusão, Amostragem e Empacotamento da Entrega
+# Specification Quality Checklist: Matrizes de Confusão e Amostragem do Dataset
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-08-16
@@ -32,5 +32,5 @@
 ## Notes
 
 - Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`
-- Nota: Assumptions registra reversão explícita da clarificação anterior (feature 001: "zip feito pelo dev") — instrução atual do usuário prevalece
+- Nota: empacotamento (.zip/.rar) removido do escopo por instrução do usuário ("Remova o script de empacotamento"); artefatos ficam prontos para o dev empacotar (per clarificação do feature 001)
 - Assumptions contém menção a ferramentas (seaborn, pandas) — aceitável como contexto de restrição de stack já existente no projeto, não como decisão de implementação desta feature

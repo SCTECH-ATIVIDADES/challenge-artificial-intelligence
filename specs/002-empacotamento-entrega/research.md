@@ -1,4 +1,4 @@
-# Research: Matrizes de Confusão, Amostragem e Empacotamento
+# Research: Matrizes de Confusão e Amostragem
 
 **Feature**: 002-empacotamento-entrega | **Date**: 2026-08-16
 
@@ -43,37 +43,16 @@ necessária; decisões baseadas em padrões estabelecidos.
   (quebra separação visualização/modelo); matplotlib puro (heatmap manual,
   mais código que seaborn).
 
-### E4 — Empacotamento com stdlib
-- **Decision**: `scripts/package_zip.py` usando apenas `zipfile` + `pathlib`;
-  CLI com `argparse`; gera `challenge_ia_wagner_sousa.zip` na raiz do projeto.
-  Conteúdo: `run_analysis.py`, `src/booking/*.py`, amostra CSV, 8 PNGs,
-  `outputs/model/metrics.json`, `README.md`, `challenge.md`.
-- **Rationale**: host sem comando `zip`; `zipfile` é portável e testável em
-  container; sem dependências novas (constituição I — deps explícitas).
-- **Alternatives considered**: subprocess `zip`/`unzip` (indisponível no host,
-  não portável); módulo externo `shutil.make_archive` (não oferece controle
-  de seleção + validação CRC).
-
-### E5 — Validação automática do pacote
-- **Decision**: dentro de `package_zip.py`: (a) soma do tamanho descomprimido
-  dos arquivos `> 20 * 1024 * 1024` → erro claro; (b) `zipfile.ZipFile.testzip()`
-  (equivalente a `unzip -t`) → erro se retornar nome de arquivo corrompido.
-  Artefatos ausentes → erro listando o que falta (FR-007).
-- **Rationale**: o limite conta pelo tamanho descomprimido no zip (instrução
-  do usuário); `testzip()` valida CRC sem depender de `unzip` externo.
-- **Alternatives considered**: `unzip -t` via subprocess (não portável);
-  validar só tamanho (perde checagem de integridade).
-
-### E6 — Integração com o pipeline
+### E4 — Integração com o pipeline
 - **Decision**: `model_stage()` em `run_analysis.py` passa a também gerar as
   2 figuras da matriz de confusão via `visualize.matriz_confusao()` para cada
   modelo treinado; `--stage full` regenera tudo (figuras + metrics.json +
   amostra via stage dedicado opcional). Amostragem exposta como função
   importável (`src/booking/sample.py`) e opcionalmente como stage CLI
   `--stage sample`.
-- **Rationale**: regeneração do zero ao entregável (SC-004/FR-008) sem quebrar
-  a interface CLI existente.
+- **Rationale**: regeneração do zero aos artefatos finais (SC-003/FR-005) sem
+  quebrar a interface CLI existente.
 - **Alternatives considered**: script isolado para figuras (duplicaria lógica
-  de treino); empacotar sem regenerar (arriscaria artefatos obsoletos).
+  de treino); regenerar amostra só no empacotamento (empacotamento é do dev).
 
 Nenhuma marca de [NEEDS CLARIFICATION] permanece.

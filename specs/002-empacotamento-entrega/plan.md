@@ -1,4 +1,4 @@
-# Implementation Plan: Matrizes de Confusão, Amostragem e Empacotamento da Entrega
+# Implementation Plan: Matrizes de Confusão e Amostragem do Dataset
 
 **Branch**: `002-empacotamento-entrega` | **Date**: 2026-08-16 | **Spec**: specs/002-empacotamento-entrega/spec.md
 
@@ -8,33 +8,32 @@
 
 ## Summary
 
-Extensão do projeto `001-hotel-booking-analysis` (já implementado) para finalizar
-a entrega do desafio: (1) gerar figura da matriz de confusão por modelo
-(Árvore de Decisão + Random Forest), (2) criar amostra reprodutível do dataset
-(40–50 mil linhas, seed fixa, preservando proporção de `is_canceled`) e
-(3) script de empacotamento que gera `challenge_ia_wagner_sousa.zip` com
-validação automática (≤ 20 MB e integridade). Reverte clarificação anterior
-("zip feito pelo dev") por instrução explícita do usuário.
+Extensão do projeto `001-hotel-booking-analysis` (já implementado) para
+finalizar os artefatos de entrega do desafio: (1) gerar figura da matriz de
+confusão por modelo (Árvore de Decisão + Random Forest), (2) criar amostra
+reprodutível do dataset (40–50 mil linhas, seed fixa, preservando proporção de
+`is_canceled`). O empacotamento (.zip/.rar) é responsabilidade do dev (per
+clarificação do feature 001 — FR-011/SC-001) e fica fora do escopo do projeto.
 
 ## Technical Context
 
 **Language/Version**: Python 3.13 (stack existente do projeto; imagem `python:3.13-trixie` via `uv`)
 
-**Primary Dependencies**: pandas, seaborn, matplotlib, scikit-learn (existentes) + stdlib `zipfile`, `csv`, `argparse`, `pathlib` (empacotamento e amostragem — sem novas libs)
+**Primary Dependencies**: pandas, seaborn, matplotlib, scikit-learn (existentes) + stdlib `csv`, `argparse`, `pathlib` (amostragem — sem novas libs)
 
-**Storage**: arquivos — `data/sampled/hotel_bookings_amostra.csv` (amostra), `outputs/figures/` (8 PNGs: 6 AED + 2 matrizes), `outputs/model/metrics.json`, zip de entrega na raiz
+**Storage**: arquivos — `data/sampled/hotel_bookings_amostra.csv` (amostra), `outputs/figures/` (8 PNGs: 6 AED + 2 matrizes), `outputs/model/metrics.json`
 
 **Testing**: pytest (TDD — Red-Green-Refactor estrito, constituição VII)
 
 **Target Platform**: container Docker (dev e deploy), Linux
 
-**Project Type**: pipeline de análise de dados + script CLI de empacotamento (aditivo ao pacote `src/booking/`)
+**Project Type**: pipeline de análise de dados + módulo de amostragem (aditivo ao pacote `src/booking/`)
 
-**Performance Goals**: N/A — amostra de ~40 mil linhas; empacotamento em segundos
+**Performance Goals**: N/A — amostra de ~40 mil linhas; execução em segundos
 
-**Constraints**: zip ≤ 20 MB (tamanho descomprimido dentro do zip conta), seed fixa na amostragem, `unzip -t` (equivalente `zipfile.testzip()`) sem erros, tudo executado no container Docker
+**Constraints**: seed fixa na amostragem, dev e deploy via Docker (paridade), tudo executado no container Docker
 
-**Scale/Scope**: dataset 119.390 registros → amostra 40–50 mil; 8 figuras + 1 JSON no pacote
+**Scale/Scope**: dataset 119.390 registros → amostra 40–50 mil; 8 figuras + 1 JSON como artefatos finais
 
 ## Constitution Check
 
@@ -44,13 +43,13 @@ Gates derivados da constituição v1.2.0 (`.specify/memory/constitution.md`):
 
 | Princípio | Gate | Estado |
 |-----------|------|--------|
-| I. Reproducibilidade | seed fixa na amostragem; zip e figuras regeneráveis do zero | ✅ |
+| I. Reproducibilidade | seed fixa na amostragem; figuras e amostra regeneráveis do zero | ✅ |
 | II. Higiene de Dados (NN) | amostra preserva distribuição do alvo; dataset original intacto; simplificação registrada | ✅ |
 | III. AED Antes da Modelagem (NN) | sem nova modelagem; matrizes de confusão derivam de modelos já avaliados | ✅ |
 | IV. Modelagem e Avaliação | matriz de confusão por modelo como figura, além das métricas | ✅ |
-| V. Visualização e Documentação | figuras salvas como PNG; README incluído no pacote | ✅ |
-| VI. Containerização | todas as etapas (amostragem, figuras, empacotamento, testes) rodam no container | ✅ |
-| VII. TDD (NN) | testes primeiro (red) para amostragem, figuras e empacotamento | ✅ |
+| V. Visualização e Documentação | figuras salvas como PNG; documentação já entregue no feature 001 | ✅ |
+| VI. Containerização | todas as etapas (amostragem, figuras, testes) rodam no container | ✅ |
+| VII. TDD (NN) | testes primeiro (red) para amostragem e figuras | ✅ |
 
 Nenhuma violação; nenhuma justificativa de complexidade necessária.
 Complexity Tracking: não preenchido (sem violações).
@@ -75,15 +74,14 @@ specs/002-empacotamento-entrega/
 # Extensão do projeto existente (feature 001 já implementado)
 data/
 ├── raw/hotel_bookings.csv      # dataset completo (inalterado, fica no repo)
-├── sampled/
-│   └── hotel_bookings_amostra.csv  # amostra reprodutível (entra no zip)
+├── processed/                  # dados tratados (existentes)
+└── sampled/
+    └── hotel_bookings_amostra.csv  # amostra reprodutível (entra no pacote do dev)
 outputs/
 ├── figures/
 │   ├── *.png                    # 6 figuras AED (existentes)
 │   └── matriz_confusao_*.png    # 2 NOVAS (Decision Tree + Random Forest)
 └── model/metrics.json           # métricas (existente)
-scripts/
-└── package_zip.py               # empacotamento da entrega (NOVO)
 src/booking/
 ├── sample.py                    # amostragem estratificada (NOVO)
 ├── visualize.py                 # + matriz_confusao() (estendido)
@@ -95,29 +93,27 @@ tests/
 │   ├── test_visualize_matrix.py # NOVO (figura da matriz de confusão)
 │   └── (test_data, test_eda, test_features existentes)
 └── integration/
-    └── test_pipeline.py         # + assert matrizes/amostra/zip (estendido)
+    └── test_pipeline.py         # + assert matrizes/amostra (estendido)
 run_analysis.py                  # entrypoint CLI existente (+ stage que regenera figuras)
-challenge_ia_wagner_sousa.zip    # artefato de entrega (gerado, gitignored)
 ```
 
 **Structure Decision**: projeto único aditivo — novas responsabilidades em
-módulos dedicados testáveis (`sample.py`, `scripts/package_zip.py`),
-figuras da matriz de confusão em `visualize.py` (padrão já existente),
-sem alterar o pipeline existente. Zip e amostra gitignored.
+módulos dedicados testáveis (`sample.py`), figuras da matriz de confusão em
+`visualize.py` (padrão já existente), sem alterar o pipeline existente.
+Amostra gitignored.
 
 ## Phase 0 Output
 
-Ver `research.md` — decisões E1–E6 (amostragem estratificada, armazenamento da
-amostra, figura da matriz de confusão, empacotamento via stdlib, validação de
-tamanho/integridade, integração com pipeline). Nenhuma marca de
-[NEEDS CLARIFICATION] permanece.
+Ver `research.md` — decisões E1–E4 (amostragem estratificada, armazenamento da
+amostra, figura da matriz de confusão, integração com pipeline). Nenhuma marca
+de [NEEDS CLARIFICATION] permanece.
 
 ## Phase 1 Output
 
-- `data-model.md` — entidades Amostra de Reservas, Matriz de Confusão e
-  Pacote de Entrega; regras de validação
-- `contracts/` — **NÃO aplicável**: script interno de empacotamento e
-  pipeline interno, sem interface externa (pulado por regra do comando)
+- `data-model.md` — entidades Amostra de Reservas e Matriz de Confusão;
+  regras de validação
+- `contracts/` — **NÃO aplicável**: pipeline interno, sem interface externa
+  (pulado por regra do comando)
 - `quickstart.md` — cenários de validação executáveis
 
 ## Complexity Tracking
