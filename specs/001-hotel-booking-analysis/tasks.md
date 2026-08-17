@@ -148,7 +148,7 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 - [x] T042 Write `README.md` com: identificação do projeto e autor, descrição das etapas, decisões de tratamento, principais insights da AED, análise dos resultados do modelo (documentação > 800 caracteres)
 - [x] T043 Verify outputs: `outputs/figures/*.png` e `outputs/model/metrics.json` gerados pela pipeline completa
 - [x] T044 Run full test suite no container (`uv run pytest -q`) — 100% verde
-- [x] T045 Validar pacote de entrega: compactar projeto em `.zip` ≤ 20 MB contendo código, dataset `data/raw/hotel_bookings.csv`, visualizações e README (remover registros do dataset se exceder, registrando a remoção)
+- [x] T045 Validar que artefatos (código, dataset `data/raw/hotel_bookings.csv`, visualizações, README) cabem em pacote único ≤ 20 MB; empacotamento (.zip/.rar) é responsabilidade do dev (per FR-011/SC-001)
 
 ---
 

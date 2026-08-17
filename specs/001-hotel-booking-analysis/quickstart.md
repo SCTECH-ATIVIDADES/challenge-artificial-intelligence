@@ -59,6 +59,8 @@ Executado em 2026-08-16 no container (`docker compose run --rm app`):
 
 ## Pacote de entrega
 
-Compactar em `.zip`/`.rar` ≤ 20 MB: código-fonte, `data/raw/hotel_bookings.csv`,
-`outputs/figures/`, `README.md`. Se exceder 20 MB, remover registros do dataset
-e registrar a remoção (ver spec FR-011 / edge cases).
+Os artefatos do projeto (código-fonte, `data/raw/hotel_bookings.csv`,
+`outputs/figures/`, `README.md`) cabem em pacote único ≤ 20 MB (1.52 MB
+medidos). O empacotamento `.zip`/`.rar` é responsabilidade do dev — fora do
+escopo do projeto (ver spec FR-011 / SC-001 / clarificação). Se o dev
+remover registros do dataset para caber, a remoção deve ser registrada.
