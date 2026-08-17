@@ -118,8 +118,8 @@ description: "Task list for Hotel Booking Demand analysis and modeling"
 ### Tests for User Story 3 (TDD) ⚠️
 
 - [x] T031 [P] [US3] Unit test feature engineering (datas → total_noites, mes numérico; encoding categóricas; exclusão de `reservation_status*`) em `tests/unit/test_features.py`
-- [x] T032 [P] [US3] Unit test divisão estratificada por `is_canceled` (proporção preservada, seed fixa) em `tests/unit/test_model.py`
-- [x] T033 [P] [US3] Unit test treino Random Forest/Árvore e métricas de saída (acurácia, matriz de confusão, precisão/recall/F1) em `tests/unit/test_model.py`
+- [x] T032 [P] [US3] Unit test divisão estratificada por `is_canceled` (proporção preservada, seed fixa) em `tests/unit/test_features.py`
+- [x] T033 [P] [US3] Unit test treino Random Forest/Árvore e métricas de saída (acurácia, matriz de confusão, precisão/recall/F1) em `tests/unit/test_features.py`
 
 ### Implementation for User Story 3
 
